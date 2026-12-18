@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zombi Saldırısı</title>
+<style>
+body {
+  margin: 0;
+  background: #17251c;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+h1 { color: #65ff65; }
+#bilgi {
+  font-size: 22px;
+  padding: 10px;
+}
+#alan {
+  width: 100%;
+  height: 75vh;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#263b2c, #101810);
+  border-top: 3px solid #65ff65;
+}
+.zombi {
+  position: absolute;
+  font-size: 55px;
+  cursor: pointer;
+  user-select: none;
+}
+button {
+  padding: 12px 25px;
+  background: #65ff65;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>🧟 ZOMBİ SALDIRISI</h1>
+
+<div id="bilgi">
+  ❤️ Can: <span id="can">100</span>
+  | ⭐ Puan: <span id="puan">0</span>
+</div>
+
+<div id="alan"></div>
+
+<p id="mesaj">Zombileri tıklayarak öldür!</p>
+<button onclick="baslat()">OYUNU BAŞLAT</button>
+
+<script>
+let can = 100;
+let puan = 0;
+let oyun = false;
+let zombiler = [];
+let dongu;
+
+const alan = document.getElementById("alan");
+
+function baslat() {
+  can = 100;
+  puan = 0;
+  oyun = true;
+  zombiler.forEach(z => z.element.remove());
+  zombiler = [];
+
+  document.getElementById("can").textContent = can;
+  document.getElementById("puan").textContent = puan;
+  document.getElementById("mesaj").textContent = "Zombiler geliyor!";
+
+  clearInterval(dongu);
+  dongu = setInterval(guncelle, 100);
+  setIntervalKontrol();
+}
+
+let zombiZamanlayici;
+
+function setIntervalKontrol() {
+  clearInterval(zombiZamanlayici);
+  zombiZamanlayici = setInterval(() => {
+    if (oyun) zombiOlustur();
+  }, 1400);
+}
+
+function zombiOlustur() {
+  const z = document.createElement("div");
+  z.className = "zombi";
+  z.textContent = "🧟";
+
+  let x = Math.random() * (alan.clientWidth - 65);
+  let y = 0;
+
+  z.style.left = x + "px";
+  z.style.top = y + "px";
+
+  alan.appendChild(z);
+
+  let veri = {
+    element: z,
+    x: x,
+    y: y,
+    hiz: 1.2
+  };
+
+  zombiler.push(veri);
+
+  z.onclick = () => {
+    if (!oyun) return;
+
+    z.remove();
+    zombiler = zombiler.filter(a => a !== veri);
+    puan += 10;
+
+    document.getElementById("puan").textContent = puan;
+  };
+}
+
+function guncelle() {
+  if (!oyun) return;
+
+  zombiler.forEach(z => {
+    z.y += z.hiz;
+    z.element.style.top = z.y + "px";
+
+    if (z.y > alan.clientHeight - 60) {
+      z.element.remove();
+      zombiler = zombiler.filter(a => a !== z);
+
+      can -= 10;
+      document.getElementById("can").textContent = can;
+
+      if (can <= 0) {
+        bitir();
+      }
+    }
+  });
+}
+
+function bitir() {
+  oyun = false;
+  clearInterval(dongu);
+  clearInterval(zombiZamanlayici);
+  document.getElementById("mesaj").textContent =
+    "💀 OYUN BİTTİ! Puanın: " + puan;
+}
+</script>
+
+</body>
+</html>
